@@ -1,5 +1,5 @@
 plugins {
-    `kotlin-dsl`
+    kotlin("jvm")
     `java-gradle-plugin`
     `maven-publish`
 }
