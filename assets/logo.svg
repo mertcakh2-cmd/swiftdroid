@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="SwiftDroid">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="#10343A"/></linearGradient>
+    <linearGradient id="head" gradientUnits="userSpaceOnUse" x1="262" y1="240" x2="914" y2="490"><stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#F0432D"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4BE892"/><stop offset="1" stop-color="#2AB866"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#3DDC84" stop-opacity=".7"/></linearGradient>
+    <clipPath id="sq"><rect width="1024" height="1024" rx="230"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <radialGradient id="g1"><stop offset="0" stop-color="#FF9A3C" stop-opacity=".3"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient><radialGradient id="g2"><stop offset="0" stop-color="#3DDC84" stop-opacity=".3"/><stop offset="1" stop-color="#3DDC84" stop-opacity="0"/></radialGradient>
+    <circle cx="380" cy="260" r="420" fill="url(#g1)"/><circle cx="740" cy="880" r="440" fill="url(#g2)"/>
+
+    <!-- full Android body -->
+    <g fill="url(#body)">
+      <rect x="338" y="760" width="96" height="170" rx="48"/>              <!-- left leg -->
+      <rect x="590" y="760" width="96" height="170" rx="48"/>              <!-- right leg -->
+
+      <rect x="252" y="520" width="520" height="280" rx="46"/>             <!-- torso -->
+      <rect x="150" y="530" width="76" height="220" rx="38"/>              <!-- left arm -->
+      <rect x="798" y="530" width="76" height="220" rx="38"/>              <!-- right arm -->
+    </g>
+
+    <!-- head = Swift bird (dome head + swallow-tail swoosh) -->
+    <g>
+      <path d="M262 490a250 250 0 0 1 428-160C790 316 870 258 914 170C910 262 868 336 798 380C840 378 876 366 906 346C884 418 818 470 740 486L762 490Z" fill="url(#head)"/>
+      <path d="M690 330C760 300 826 250 866 190" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="420" cy="400" r="24" fill="#fff"/><circle cx="420" cy="400" r="11" fill="#0B1020"/>
+      <path d="M262 490h500" stroke="#0B1020" stroke-opacity=".25" stroke-width="10"/>
+    </g>
+
+    <!-- antennae (feathers) -->
+    <g stroke="#FFB347" stroke-width="22" stroke-linecap="round"><path d="M372 270L330 196"/><path d="M470 244L450 160"/></g>
+
+    <!-- liquid glass frame -->
+    <rect x="22" y="22" width="980" height="980" rx="210" fill="none" stroke="url(#rim)" stroke-width="6"/>
+    <path d="M250 22h524a210 210 0 0 1 190 120C760 90 420 96 60 170A210 210 0 0 1 250 22z" fill="#fff" opacity=".1"/>
+  </g>
+</svg>

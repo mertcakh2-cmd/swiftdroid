@@ -1,0 +1,68 @@
+name: Build, Publish & Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write     # create releases
+  packages: write     # GitHub Packages (Maven)
+env:
+  SWIFT_VERSION: "6.4.3"
+  SWIFT_ANDROID_SDK_URL: ${{ vars.SWIFT_ANDROID_SDK_URL || 'https://download.swift.org/swift-6.4.3-release/android-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_android.artifactbundle.tar.gz' }}
+  SWIFT_ANDROID_SDK_CHECKSUM: ${{ vars.SWIFT_ANDROID_SDK_CHECKSUM || 'a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce5c03e3c79246c6b71f0a9' }}
+jobs:
+  swift-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vapor/swiftly-action@v0.2
+        with: { toolchain: "6.4.3" }
+      - name: Install Swift SDK for Android
+        run: swift sdk install "$SWIFT_ANDROID_SDK_URL" --checksum "$SWIFT_ANDROID_SDK_CHECKSUM"
+      - name: Configure NDK
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          SDK_DIR=$(ls -d ~/.swiftpm/swift-sdks/*android*.artifactbundle | head -1)
+          "$SDK_DIR/swift-android/scripts/setup-android-sdk.sh"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
+      - name: Build sample for arm64 + x86_64
+        run: |
+          for t in aarch64 x86_64; do
+            swift build -c release --package-path sample/swift --swift-sdk ${t}-unknown-linux-android28 --scratch-path out/$t
+          done
+          mkdir -p dist/jniLibs/arm64-v8a dist/jniLibs/x86_64
+          find out/aarch64 -path '*release*' -name '*.so' -exec cp {} dist/jniLibs/arm64-v8a/ \;
+          find out/x86_64  -path '*release*' -name '*.so' -exec cp {} dist/jniLibs/x86_64/ \;
+          (cd dist && zip -r sample-jniLibs.zip jniLibs)
+      - uses: actions/upload-artifact@v4
+        with: { name: sample-jniLibs, path: dist/sample-jniLibs.zip }
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: swift-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sample-jniLibs, path: dist }
+      - name: Version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "VER=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Build + publish Maven packages
+        run: ./gradlew build publish -Pver="${VER:-0.1.0-SNAPSHOT}"
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp plugin/build/libs/*.jar glass/build/libs/*.jar release/
+          cp dist/sample-jniLibs.zip assets/logo.svg release/
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
