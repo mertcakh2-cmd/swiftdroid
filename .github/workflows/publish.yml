@@ -4,10 +4,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 permissions:
-  contents: write     # create releases
-  packages: write     # GitHub Packages (Maven)
+  contents: write
+  packages: write
 env:
-  SWIFT_VERSION: "6.4.3"
   SWIFT_ANDROID_SDK_URL: ${{ vars.SWIFT_ANDROID_SDK_URL || 'https://download.swift.org/swift-6.4.3-release/android-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_android.artifactbundle.tar.gz' }}
   SWIFT_ANDROID_SDK_CHECKSUM: ${{ vars.SWIFT_ANDROID_SDK_CHECKSUM || 'a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce5c03e3c79246c6b71f0a9' }}
 jobs:
@@ -19,13 +18,17 @@ jobs:
         with: { toolchain: "6.4.3" }
       - name: Install Swift SDK for Android
         run: swift sdk install "$SWIFT_ANDROID_SDK_URL" --checksum "$SWIFT_ANDROID_SDK_CHECKSUM"
-      - name: Configure NDK
+      - name: Configure NDK for the Swift SDK
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
-          SDK_DIR=$(ls -d ~/.swiftpm/swift-sdks/*android*.artifactbundle | head -1)
-          "$SDK_DIR/swift-android/scripts/setup-android-sdk.sh"
+          echo "NDK: $ANDROID_NDK_HOME"
+          swift sdk list
+          SETUP=$(find "$HOME" /root /opt /usr/local -name setup-android-sdk.sh 2>/dev/null | head -1)
+          if [ -z "$SETUP" ]; then echo "setup-android-sdk.sh not found"; exit 1; fi
+          echo "Using $SETUP"
+          bash "$SETUP"
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
-      - name: Build sample for arm64 + x86_64
+      - name: Build sample (arm64 + x86_64)
         run: |
           for t in aarch64 x86_64; do
             swift build -c release --package-path sample/swift --swift-sdk ${t}-unknown-linux-android28 --scratch-path out/$t
@@ -36,7 +39,6 @@ jobs:
           (cd dist && zip -r sample-jniLibs.zip jniLibs)
       - uses: actions/upload-artifact@v4
         with: { name: sample-jniLibs, path: dist/sample-jniLibs.zip }
-
   publish:
     runs-on: ubuntu-latest
     needs: swift-android
