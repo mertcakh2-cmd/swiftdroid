@@ -33,7 +33,7 @@ Put `gpr.user` / `gpr.key` in `~/.gradle/gradle.properties`.
 **3. Apply it** in your app module:
 ```kotlin
 // app/build.gradle.kts
-plugins { id("com.android.application"); kotlin("android"); id("io.github.mertcakh2cmd.swiftdroid") version "0.1.0" }
+plugins { id("com.android.application"); kotlin("android"); id("io.github.mertcakh2cmd.swiftdroid") version "0.1.1" }
 
 android { sourceSets["main"].jniLibs.srcDir(swiftDroid.jniLibsDir) }
 swiftDroid { abis.set(listOf("arm64-v8a", "x86_64")); androidApi.set(28) }
@@ -61,5 +61,5 @@ Run `./gradlew assembleDebug`. First build downloads ~1 GB; later builds are cac
 `plugin` (Gradle plugin) · `kit` (SwiftDroidKit: Foundation/Dispatch re-exports, glass tokens) · `glass` (Kotlin glass tokens) · `sample`.
 
 ## Releases & publishing
-`bash termux-publish.sh`, or push a tag: `git tag v0.2.0 && git push origin v0.2.0`.
+`bash termux-publish.sh`, or push a tag: `git tag v0.1.2 && git push origin v0.2.0`.
 CI builds, publishes Maven packages, and creates a GitHub Release.
