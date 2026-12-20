@@ -127,7 +127,7 @@ abstract class CompileSwiftTask : DefaultTask() {
             "--package-path", packageDir.get().asFile.absolutePath,
             "--scratch-path", scratch.absolutePath,
             "--swift-sdk", sdk,
-            "-Xswiftc", "-static-stdlib",
+            "--static-swift-stdlib",
         )
         if (auto) cmd.addAll(listOf("--swift-sdks-path", File(root, "sdks").path))
         exec.exec { spec -> spec.commandLine(cmd) }
